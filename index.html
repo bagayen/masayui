@@ -229,7 +229,7 @@
 
             <!-- 搜尋表單與本地篩選排序列 -->
             <div class="glass-card p-4 sm:p-5 rounded-2xl space-y-4">
-                <form onsubmit="event.preventDefault(); fetchHighCommissionProducts();" class="flex flex-col sm:flex-row gap-3">
+                <form onsubmit="event.preventDefault(); fetchHighCommissionProducts();" class="flex flex-col sm:flex-row gap-2.5">
                     <div class="relative flex-1">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-sm"></i>
                         <input
@@ -237,53 +237,88 @@
                             id="productSearchKey"
                             aria-label="商品搜尋關鍵字"
                             maxlength="100"
-                            required
-                            placeholder="輸入商品名稱，例如：舒潔抽取式衛生紙"
+                            placeholder="輸入關鍵字（留白可直接搜尋全站熱門與破盤折扣商品）"
                             class="w-full bg-slate-900 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 transition-colors"
                         >
                     </div>
                     <button
                         type="submit"
                         id="btnSearchProducts"
-                        class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-bold rounded-xl text-xs transition-all shadow-lg shadow-amber-500/20 whitespace-nowrap flex items-center justify-center gap-1.5"
+                        class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-bold rounded-xl text-xs transition-all shadow-lg shadow-amber-500/20 whitespace-nowrap flex items-center justify-center gap-1.5"
                     >
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <span>搜尋商品</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="btnHuntDeals"
+                        onclick="huntAbnormalDeals()"
+                        class="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white font-bold rounded-xl text-xs transition-all shadow-lg shadow-rose-900/40 whitespace-nowrap flex items-center justify-center gap-1.5"
+                    >
+                        <i class="fa-solid fa-fire-flame-curved"></i>
+                        <span>免關鍵字挖破盤</span>
                     </button>
                 </form>
 
                 <!-- 本地端即時篩選與排序列 -->
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80 text-xs">
-                    <div class="flex flex-wrap items-center gap-4">
-                        <label class="flex items-center gap-2 text-slate-300 font-medium">
-                            <span class="text-slate-400">商品排序：</span>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="text-slate-400">排序：</span>
                             <select
                                 id="sortCommissionSelect"
                                 onchange="applyProductFilterAndSort()"
-                                class="bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                                class="bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
                             >
-                                <option value="default" selected>預設排序（直營/商城優先）</option>
+                                <option value="default" selected>預設（直營/商城優先）</option>
+                                <option value="discount">折扣幅度最高</option>
                                 <option value="price">價格最低</option>
-                                <option value="discount">折扣最高</option>
                                 <option value="sales">銷量最高</option>
-                                <option value="commission">分潤率最高</option>
+                                <option value="commission">加碼分潤最高</option>
                             </select>
                         </label>
 
-                        <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300 select-none hover:text-white transition-colors">
+                        <label class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="text-slate-400">折扣門檻：</span>
+                            <select
+                                id="minDiscountSelect"
+                                onchange="applyProductFilterAndSort()"
+                                class="bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                            >
+                                <option value="0" selected>全部商品</option>
+                                <option value="1">只要有折扣（>0%）</option>
+                                <option value="30">7 折以下（省 30%+）</option>
+                                <option value="50">5 折以下（省 50%+）</option>
+                                <option value="70">3 折以下（異常破盤）</option>
+                            </select>
+                        </label>
+
+                        <label class="flex items-center gap-1.5 text-slate-300 font-medium">
+                            <span class="text-slate-400">筆數：</span>
+                            <select
+                                id="productLimitSelect"
+                                class="bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+                            >
+                                <option value="50">50 筆</option>
+                                <option value="100" selected>100 筆</option>
+                                <option value="200">200 筆</option>
+                                <option value="250">250 筆</option>
+                            </select>
+                        </label>
+
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-300 select-none hover:text-white transition-colors">
                             <input
                                 type="checkbox"
-                                id="onlyDiscountCheckbox"
+                                id="onlyOfficialShopCheckbox"
                                 onchange="applyProductFilterAndSort()"
                                 class="w-4 h-4 rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-amber-500/40 focus:ring-offset-0 cursor-pointer"
                             >
-                            <span>只顯示有折扣商品</span>
+                            <span>只看直營/商城</span>
                         </label>
                     </div>
 
-                    <!-- 筆數統計顯示 -->
                     <div id="productCountStatus" class="hidden text-[11px] text-slate-400 font-medium bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800">
-                        共取得 <span id="totalFetchedCount" class="text-white font-bold">0</span> 筆商品，目前顯示 <span id="filteredDisplayCount" class="text-amber-400 font-bold">0</span> 筆
+                        共取得 <span id="totalFetchedCount" class="text-white font-bold">0</span> 筆，篩選後顯示 <span id="filteredDisplayCount" class="text-amber-400 font-bold">0</span> 筆
                     </div>
                 </div>
             </div>
@@ -1228,32 +1263,50 @@
             return 0;
         }
 
-        async function fetchHighCommissionProducts() {
+        // 一鍵免關鍵字挖破盤折扣（抓全站熱銷 250 筆 + 自動切到折扣最高 + 過濾直營/商城）
+        function huntAbnormalDeals() {
+            document.getElementById('productSearchKey').value = '';
+            document.getElementById('productLimitSelect').value = '250';
+            document.getElementById('sortCommissionSelect').value = 'discount';
+            document.getElementById('minDiscountSelect').value = '30';
+            document.getElementById('onlyOfficialShopCheckbox').checked = true;
+            fetchHighCommissionProducts({ apiSortType: '2' }); // 2 = 全站銷量最高商品池
+        }
+
+        async function fetchHighCommissionProducts(options = {}) {
+            if (isSearchingProducts) return;
             const keyword = (document.getElementById('productSearchKey').value || '').trim();
-            if (!keyword || isSearchingProducts) return;
+            // 有關鍵字時用 1(綜合相關性)，無關鍵字時預設用 2(全站熱銷池) 避免抓到無效低價雜物
+            const apiSortType = options.apiSortType || (keyword ? '1' : '2');
+            const fetchLimit = document.getElementById('productLimitSelect')?.value || '100';
 
             const grid = document.getElementById('productGrid');
             const btn = document.getElementById('btnSearchProducts');
+            const huntBtn = document.getElementById('btnHuntDeals');
             const countStatus = document.getElementById('productCountStatus');
 
             isSearchingProducts = true;
             btn.disabled = true;
+            if (huntBtn) huntBtn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>搜尋中...</span>`;
             countStatus.classList.add('hidden');
-            grid.innerHTML = `<div class="col-span-full p-12 text-center text-amber-300 glass-card rounded-2xl text-xs"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>正在向蝦皮取得商品資料，請稍候...</div>`;
+            grid.innerHTML = `<div class="col-span-full p-12 text-center text-amber-300 glass-card rounded-2xl text-xs"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>正在向蝦皮取得 ${fetchLimit} 筆商品資料，請稍候...</div>`;
 
             try {
                 let rawProducts = [];
                 if (isDemoMode) {
                     await new Promise(r => setTimeout(r, 300));
-                    const kw = keyword.toLowerCase();
                     const allMock = getMockHighCommissionProducts();
-                    const matched = allMock.filter(p =>
-                        p.productName.toLowerCase().includes(kw) ||
-                        p.shopName.toLowerCase().includes(kw)
-                    );
-                    // 測試模式下若關鍵字未命中範例名稱，仍回傳完整範例方便體驗篩選與排序
-                    rawProducts = matched.length > 0 ? matched : allMock;
+                    if (!keyword) {
+                        rawProducts = allMock;
+                    } else {
+                        const kw = keyword.toLowerCase();
+                        const matched = allMock.filter(p =>
+                            p.productName.toLowerCase().includes(kw) ||
+                            p.shopName.toLowerCase().includes(kw)
+                        );
+                        rawProducts = matched.length > 0 ? matched : allMock;
+                    }
                 } else {
                     if (!gasApiUrl || gasApiUrl === "請在此填寫你的_GAS_網址") {
                         openSettingsModal();
@@ -1261,9 +1314,9 @@
                     }
                     const url = new URL(gasApiUrl);
                     url.searchParams.set('action', 'getHighCommissionProducts');
-                    url.searchParams.set('keyword', keyword);
-                    url.searchParams.set('sortType', '1');
-                    url.searchParams.set('limit', '250');
+                    if (keyword) url.searchParams.set('keyword', keyword);
+                    url.searchParams.set('sortType', apiSortType);
+                    url.searchParams.set('limit', fetchLimit);
 
                     const res = await fetch(url.toString());
                     const data = await res.json();
@@ -1283,6 +1336,7 @@
             } finally {
                 isSearchingProducts = false;
                 btn.disabled = false;
+                if (huntBtn) huntBtn.disabled = false;
                 btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i><span>搜尋商品</span>`;
             }
         }
@@ -1291,16 +1345,15 @@
             const grid = document.getElementById('productGrid');
             const countStatus = document.getElementById('productCountStatus');
             const sortBy = document.getElementById('sortCommissionSelect').value;
-            const onlyDiscount = document.getElementById('onlyDiscountCheckbox').checked;
-
-            if (!currentProductsData || currentProductsData.length === 0) {
-                countStatus.classList.add('hidden');
-                grid.innerHTML = `<div class="col-span-full p-12 text-center text-slate-500 glass-card rounded-2xl text-xs">找不到符合條件的商品，請調整搜尋關鍵字。</div>`;
-                return;
-            }
+            const minDiscount = parseInt(document.getElementById('minDiscountSelect')?.value || '0', 10);
+            const onlyOfficial = document.getElementById('onlyOfficialShopCheckbox')?.checked || false;
 
             const filteredAndSorted = currentProductsData
-                .filter(p => !onlyDiscount || p.priceDiscountRate > 0)
+                .filter(p => {
+                    if (minDiscount > 0 && p.priceDiscountRate < minDiscount) return false;
+                    if (onlyOfficial && getShopPriorityWeight(p) === 0) return false;
+                    return true;
+                })
                 .sort((a, b) => {
                     if (sortBy === 'price') return a.priceMin - b.priceMin;
                     if (sortBy === 'discount') return b.priceDiscountRate - a.priceDiscountRate;
